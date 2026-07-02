@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Studio Deck — Faceless Video Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0e10;
+    --panel:#17181b;
+    --panel-2:#1f2124;
+    --line:#2a2c30;
+    --text:#eceeee;
+    --muted:#8a8d93;
+    --rec:#ff4d2e;
+    --ok:#34d399;
+    --warn:#f5c453;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:48px 24px 80px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .rec-dot{width:10px;height:10px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 0 rgba(255,77,46,.6);animation:pulse 2s infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,77,46,.5);}
+    70%{box-shadow:0 0 0 8px rgba(255,77,46,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,77,46,0);}
+  }
+  h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;margin:0;letter-spacing:-0.01em;}
+  .tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:20px;}
+  label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px;}
+  textarea, input[type=text], select{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;
+    color:var(--text);font-family:'Inter',sans-serif;font-size:14px;padding:12px;margin-bottom:16px;
+  }
+  textarea{min-height:70px;resize:vertical;}
+  .row{display:flex;gap:16px;}
+  .row > div{flex:1;}
+
+  button{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;letter-spacing:0.02em;
+    background:var(--rec);color:#0d0e10;border:none;border-radius:6px;padding:12px 20px;cursor:pointer;
+    text-transform:uppercase;
+  }
+  button:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;}
+  button.secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--line);}
+
+  .queue-title{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin:32px 0 12px;}
+
+  .job{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .job-left{display:flex;align-items:center;gap:14px;min-width:0;}
+  .timecode{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .job-topic{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .job-stage{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .status-queued{background:var(--muted);}
+  .status-running{background:var(--warn);animation:pulse 1.4s infinite;}
+  .status-ready{background:var(--ok);}
+  .status-failed{background:var(--rec);}
+
+  .job-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+  .job-actions button{padding:8px 14px;font-size:11px;}
+  .job-actions a{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ok);text-decoration:none;padding:8px 12px;}
+
+  .empty{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="rec-dot"></div>
+      <div>
+        <h1>Studio Deck</h1>
+        <div class="tag">Script → Voice → Cut → Publish</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="panel">
+    <label for="topic">Video topic</label>
+    <textarea id="topic" placeholder="e.g. 3 psychology tricks that make people trust you instantly"></textarea>
+    <div class="row">
+      <div>
+        <label for="duration">Target length (seconds)</label>
+        <input type="text" id="duration" value="45" />
+      </div>
+      <div>
+        <label for="platforms">Publish to</label>
+        <select id="platforms">
+          <option value="youtube,tiktok">YouTube Shorts + TikTok</option>
+          <option value="youtube">YouTube Shorts only</option>
+          <option value="tiktok">TikTok only</option>
+        </select>
+      </div>
+    </div>
+    <button id="generateBtn">Generate video</button>
+  </div>
+
+  <div class="queue-title">Production queue</div>
+  <div id="jobList"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
